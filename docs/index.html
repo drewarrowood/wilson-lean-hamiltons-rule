@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hamilton's rule, general and narrow</title>
+  <style>
+    body {
+      font-family: Georgia, "Iowan Old Style", serif;
+      max-width: 42rem;
+      margin: 2.5rem auto;
+      padding: 0 1.25rem 3rem;
+      line-height: 1.55;
+      color: #1c1c1c;
+      background: #fbfbfa;
+    }
+    h1 { font-size: 1.7rem; line-height: 1.25; }
+    h2 { font-size: 1.15rem; margin-top: 2rem; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.92em; }
+    ol { padding-left: 1.2rem; }
+    li { margin: 0.8rem 0; }
+    pre {
+      background: #f0f0ee;
+      padding: 0.75rem 1rem;
+      overflow-x: auto;
+    }
+    a { color: #0b3d91; }
+  </style>
+</head>
+<body>
+  <h1>Hamilton's rule, general and narrow</h1>
+  <p>This project proves that the regression form of Hamilton's rule is an identity for any finite population with real-valued genetic values and fitnesses, while selection favors a trait exactly when relatedness times benefit exceeds cost only for additive, frequency-independent payoffs, and that this narrow reading fails for an explicit synergistic payoff.</p>
+  <p>The Lean certificate checks the steps of those proofs; it does not check whether the definitions, premises, or data match real organisms, and whether any colony meets the additive assumptions is fieldwork.</p>
+  <p>Nowak, Tarnita, and Wilson, “The evolution of eusociality,” <em>Nature</em> 466, 1057–1062 (2010), argued that Hamilton's rule holds only under restrictive conditions. Abbot et al., “Inclusive fitness theory and eusociality,” <em>Nature</em> 471, E1–E4 (2011), replied in defense of inclusive-fitness theory. The regression form below is the Queller / Gardner reading of the rule: benefit and cost are partial regressions of fitness, and relatedness is a regression coefficient. No quotation from either paper is reproduced here.</p>
+
+  <h2>What the theorems say</h2>
+  <p>Population quantities are functions <code>Fin n → ℝ</code>. Means and covariances use the census convention, dividing by <code>n</code>. <code>Cov(w, g)</code> is the quantity the Price equation identifies with mean fitness times the change in mean genetic value when transmission is unbiased. That identification is the reading of the covariance; the development does not derive a separate transmission model.</p>
+  <ol>
+    <li><strong><code>HamiltonRule.hamilton_regression_identity</code></strong>, and the same-sign form <strong><code>HamiltonRule.hamilton_regression_same_sign</code></strong>. Let <code>g</code> be own genetic value, <code>g'</code> partner genetic value, and <code>w</code> fitness. Let <code>b</code> and <code>c</code> be partial regression coefficients of fitness on <code>g'</code> and <code>g</code>: they solve the least-squares normal equations, and <code>c</code> is the negative of the coefficient on <code>g</code>. Let <code>r</code> be the regression of <code>g'</code> on <code>g</code>. If <code>Var(g) &gt; 0</code>, then <code>Cov(w, g) = (r · b − c) · Var(g)</code>, so the two sides have the same sign. This is an identity, because it is the first normal equation rewritten. Linear independence of <code>g</code> and <code>g'</code> is not an extra hypothesis. When <code>g'</code> is an exact linear function of <code>g</code>, every solution gives the same <code>r · b − c</code> (<code>hamilton_index_unique</code>), and some solution still exists (<code>partial_regression_exists</code>). When the Gram determinant is nonzero, <code>regressionBenefit</code> and <code>regressionCost</code> are the coefficients given by Cramer's rule.</li>
+    <li><strong><code>HamiltonRule.hamilton_additive_iff</code></strong>. If fitness is <code>baseline − c · g<sub>i</sub> + b · g'<sub>i</sub></code> with those <code>b</code> and <code>c</code> fixed, and <code>Var(g) &gt; 0</code>, then selection favors the trait if and only if <code>r · b &gt; c</code>. “Favors” means <code>Cov(w, g) &gt; 0</code>. The structural constants satisfy the normal equations (<code>additive_is_regression</code>), so this is the identity in (1) applied to an additive payoff.</li>
+    <li><strong><code>HamiltonRule.Counterexample.narrow_form_fails_without_additivity</code></strong>. Four individuals have genetic values <code>(0, 0, 1, 1)</code>, partner values <code>(0, 1, 0, 1)</code>, and fitness <code>w = −g + g' + 4 · g · g'</code> (the four fitnesses are <code>0, 1, −1, 4</code>). The cost and benefit read off the linear terms are <code>c = 1</code> and <code>b = 1</code>. Relatedness is <code>0</code>, so <code>r · b − c &lt; 0</code>, but <code>Cov(w, g) &gt; 0</code>: those fixed constants get the direction of selection wrong. On the same numbers, the regression-defined <code>b</code> and <code>c</code> still satisfy the identity in (1). <code>cov_synergistic</code> is the general expansion: the additive Hamilton expression plus <code>synergy · Cov(g · g', g)</code>.</li>
+  </ol>
+
+  <h2>Build</h2>
+  <pre><code>lake build</code></pre>
+  <p>The toolchain file pins Lean 4.36.0, and <code>lakefile.toml</code> pins Mathlib <code>v4.36.0</code>. <code>AXIOMS.md</code> is the output of <code>lake env lean AxiomsPrint.lean</code> for the theorems above.</p>
+</body>
+</html>
